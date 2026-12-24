@@ -1,0 +1,344 @@
+{
+  "entities": {
+    "Business": {
+      "title": "Business",
+      "description": "Public storefront configuration for a salon, clinic, guesthouse, or restaurant.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the business owner."
+        },
+        "bookingCode": {
+          "type": "string",
+          "description": "Shareable uppercase alphanumeric booking code for direct customer access."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the business."
+        },
+        "businessType": {
+          "type": "string",
+          "enum": ["salon", "clinic", "guest", "resto"],
+          "description": "Vertical preset controlling staff/unit labels."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "description": "Business WhatsApp phone number for customer confirmations."
+        },
+        "openHour": {
+          "type": "integer",
+          "description": "Opening hour of day (0-23)."
+        },
+        "closeHour": {
+          "type": "integer",
+          "description": "Closing hour of day (1-24)."
+        },
+        "closedSun": {
+          "type": "boolean",
+          "description": "Whether the business is closed on Sundays."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the business booking page is publicly listed."
+        },
+        "depositNote": {
+          "type": "string",
+          "description": "Optional deposit or payment guidance (e.g. Juice or card)."
+        },
+        "services": {
+          "type": "array",
+          "description": "Bounded list of offered services (id, name, durationMin, price)."
+        },
+        "staff": {
+          "type": "array",
+          "description": "Bounded list of staff members or bookable units (id, name)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        },
+        "autoConfirmWhatsApp": {
+          "type": "boolean",
+          "description": "Automatically send a WhatsApp confirmation when a booking is placed."
+        },
+        "autoReminderWhatsApp": {
+          "type": "boolean",
+          "description": "Automatically schedule a WhatsApp reminder before each appointment."
+        },
+        "reminderLeadHours": {
+          "type": "integer",
+          "description": "Hours before appointment to send reminder (1-72)."
+        },
+        "whatsappTemplateConfirm": {
+          "type": "string",
+          "description": "Optional approved Meta WhatsApp template name for confirmations."
+        },
+        "whatsappTemplateReminder": {
+          "type": "string",
+          "description": "Optional approved Meta WhatsApp template name for reminders."
+        },
+        "whatsappLanguageCode": {
+          "type": "string",
+          "description": "Meta WhatsApp template language code (e.g. en_US, fr)."
+        }
+      },
+      "required": [
+        "ownerId",
+        "bookingCode",
+        "name",
+        "businessType",
+        "whatsappNumber",
+        "openHour",
+        "closeHour",
+        "closedSun",
+        "published",
+        "services",
+        "staff",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BusinessPrivateConfig": {
+      "title": "BusinessPrivateConfig",
+      "description": "Owner-only private configuration such as optional Owner PIN lock.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the business owner."
+        },
+        "pin": {
+          "type": "string",
+          "description": "Optional numeric PIN for quick in-shop owner tab lock."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["ownerId", "pin", "updatedAt"]
+    },
+    "BusySlot": {
+      "title": "BusySlot",
+      "description": "PII-free slot occupancy record used by customers to compute live open slots.",
+      "type": "object",
+      "properties": {
+        "businessId": {
+          "type": "string",
+          "description": "Parent business document ID."
+        },
+        "businessOwnerId": {
+          "type": "string",
+          "description": "Denormalized owner UID for authorization."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Customer UID who created the booking."
+        },
+        "staffId": {
+          "type": "string",
+          "description": "Assigned staff or unit ID."
+        },
+        "date": {
+          "type": "string",
+          "description": "Booking date in YYYY-MM-DD format."
+        },
+        "time": {
+          "type": "string",
+          "description": "Booking start time in HH:mm format."
+        },
+        "durationMin": {
+          "type": "integer",
+          "description": "Duration in minutes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["booked", "done", "noshow", "cancelled"],
+          "description": "Current booking status."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "True when the slot blocks availability (status != cancelled)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "businessId",
+        "businessOwnerId",
+        "customerId",
+        "staffId",
+        "date",
+        "time",
+        "durationMin",
+        "status",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Full appointment record containing customer contact details visible only to customer and business owner.",
+      "type": "object",
+      "properties": {
+        "businessId": {
+          "type": "string",
+          "description": "Target business document ID."
+        },
+        "businessName": {
+          "type": "string",
+          "description": "Snapshot of business name."
+        },
+        "businessOwnerId": {
+          "type": "string",
+          "description": "UID of the business owner."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "UID of the customer who placed the booking."
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Selected service ID."
+        },
+        "serviceName": {
+          "type": "string",
+          "description": "Selected service display name."
+        },
+        "servicePrice": {
+          "type": "integer",
+          "description": "Service price snapshot."
+        },
+        "staffId": {
+          "type": "string",
+          "description": "Assigned staff or unit ID."
+        },
+        "staffName": {
+          "type": "string",
+          "description": "Assigned staff or unit display name."
+        },
+        "date": {
+          "type": "string",
+          "description": "Appointment date in YYYY-MM-DD format."
+        },
+        "time": {
+          "type": "string",
+          "description": "Appointment start time in HH:mm format."
+        },
+        "durationMin": {
+          "type": "integer",
+          "description": "Appointment duration in minutes."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer display name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Customer WhatsApp phone number."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["booked", "done", "noshow", "cancelled"],
+          "description": "Appointment lifecycle state."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional booking note (e.g. party size or check-out note)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        },
+        "confirmationStatus": {
+          "type": "string",
+          "enum": ["pending", "sent", "failed", "not_configured"],
+          "description": "Delivery status of automated WhatsApp confirmation."
+        },
+        "reminderStatus": {
+          "type": "string",
+          "enum": ["pending", "scheduled", "sent", "failed", "not_configured", "cancelled"],
+          "description": "Delivery status of automated WhatsApp reminder."
+        },
+        "reminderScheduledFor": {
+          "type": "integer",
+          "description": "Epoch millis when the reminder alarm is scheduled to fire."
+        },
+        "confirmationSentAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when automated confirmation was sent."
+        },
+        "reminderSentAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when automated reminder was sent."
+        },
+        "lastWhatsAppError": {
+          "type": "string",
+          "description": "Most recent WhatsApp delivery error detail."
+        }
+      },
+      "required": [
+        "businessId",
+        "businessName",
+        "businessOwnerId",
+        "customerId",
+        "serviceId",
+        "serviceName",
+        "servicePrice",
+        "staffId",
+        "staffName",
+        "date",
+        "time",
+        "durationMin",
+        "customerName",
+        "customerPhone",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Public business storefronts and owner-editable service/staff catalogs."
+    },
+    "/businesses/{businessId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/BusinessPrivateConfig" },
+      "description": "Owner-only private settings such as optional Owner PIN."
+    },
+    "/businesses/{businessId}/busy_slots/{slotId}": {
+      "schema": { "$ref": "#/entities/BusySlot" },
+      "description": "PII-free booked slot intervals for live availability calculation."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Customer and owner appointment records with PII restricted to participants."
+    }
+  }
+}

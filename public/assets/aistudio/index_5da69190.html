@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rendez-vous – online booking</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef5f4;--surface:#fff;--ink:#10272b;--mute:#5d7378;--line:#d3e2e0;--lagoon:#0e6b73;--lagoon-ink:#fff;--flam:#e8473b;--sun:#f5b83d;--ok:#1d8a52}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b1a1c;--surface:#12282b;--ink:#e7f2f1;--mute:#93aeb2;--line:#244246;--lagoon:#37b3bd;--lagoon-ink:#06191b;--flam:#ff6b5e;--ok:#4cc789}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1a1c;--surface:#12282b;--ink:#e7f2f1;--mute:#93aeb2;--line:#244246;--lagoon:#37b3bd;--lagoon-ink:#06191b;--flam:#ff6b5e;--ok:#4cc789}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--flam);margin-right:8px}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--mute);font:inherit;font-weight:600;padding:6px 16px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--lagoon);color:var(--lagoon-ink)}
+h1{font-size:clamp(30px,8vw,44px);line-height:1.05;letter-spacing:-.03em;font-weight:800;margin:8px 0 6px}
+h2{font-size:15px;font-weight:600;color:var(--mute);margin:26px 0 8px}
+p.sub{color:var(--mute);margin:0}
+.list{display:grid;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);font:inherit;cursor:pointer}
+.row small{display:block;color:var(--mute)}
+.row[aria-pressed=true]{border-color:var(--lagoon);box-shadow:inset 0 0 0 1px var(--lagoon)}
+.price{font-weight:800;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;border-radius:12px;padding:8px 14px;cursor:pointer;text-align:center}
+.chip[aria-pressed=true]{background:var(--lagoon);border-color:var(--lagoon);color:var(--lagoon-ink)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.slots .chip{padding:9px 0}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+label{display:block;font-size:13px;color:var(--mute);margin:6px 0 3px}
+.btn{display:inline-block;border:0;border-radius:14px;background:var(--flam);color:#fff;font:inherit;font-weight:800;padding:14px 20px;cursor:pointer;text-decoration:none;text-align:center}
+.btn.full{width:100%;margin-top:10px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line);font-weight:600;padding:8px 12px;border-radius:10px;font-size:14px}
+.btn.wa{background:#1f9d55}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.time{font-weight:800;font-size:20px}
+.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--ink)}
+.tag.done{background:var(--ok);color:#fff}.tag.noshow{background:var(--sun);color:#10272b}.tag.cancelled{background:var(--flam);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.empty{color:var(--mute);padding:18px;border:1.5px dashed var(--line);border-radius:14px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stats div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stats b{display:block;font-size:24px;font-weight:800}
+.stats span{font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ok{font-size:44px;line-height:1}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><i></i><span id="bn">Rendez-vous</span></div>
+    <div class="seg" role="group" aria-label="View">
+      <button id="vb" data-a="view" data-v="book">Book</button>
+      <button id="vo" data-a="view" data-v="owner">Owner</button>
+    </div>
+  </header>
+  <main id="app"></main>
+</div>
+<script>
+const KEY="rendezvous-v1";
+const seed={
+  biz:{name:"Salon Lagoon",phone:"57000000",open:9,close:18,closedSun:true},
+  services:[
+    {id:"s1",name:"Women’s cut",min:45,price:600},
+    {id:"s2",name:"Men’s cut",min:30,price:350},
+    {id:"s3",name:"Blow-dry",min:30,price:400},
+    {id:"s4",name:"Colour",min:90,price:1500},
+    {id:"s5",name:"Manicure",min:45,price:500}
+  ],
+  staff:[{id:"p1",name:"Priya"},{id:"p2",name:"Kevin"}],
+  bookings:[]
+};
+let S=load();
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return JSON.parse(JSON.stringify(seed))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split("-");return new Date(+a,+b-1,+c)};
+const dlabel=s=>parse(s).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const toMin=t=>{const[a,b]=t.split(":");return +a*60+ +b};
+const fmt=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+const wa=p=>{p=String(p).replace(/\D/g,"");return p.length===8?"230"+p:p};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>ymd(new Date());
+const svcOf=id=>S.services.find(s=>s.id===id);
+const stOf=id=>S.staff.find(s=>s.id===id);
+const PRE={
+ salon:{n:"Salon or barber",l:"Stylist",staff:["Priya","Kevin"],svc:[["Women’s cut",45,600],["Men’s cut",30,350],["Blow-dry",30,400],["Colour",90,1500],["Manicure",45,500]]},
+ clinic:{n:"Clinic",l:"Doctor",staff:["Dr Ramgoolam","Dr Lee"],svc:[["Consultation",30,800],["Follow-up",20,500],["Vaccination",15,400]]},
+ guest:{n:"Guesthouse (tours and services)",l:"Host",staff:["Host","Driver"],svc:[["Island tour",180,2500],["Airport pickup",60,1200],["Massage",60,1500]]},
+ resto:{n:"Restaurant (tables)",l:"Table",staff:["Table 1","Table 2","Table 3","Table 4"],svc:[["Table for 2",90,0],["Table for 4",120,0]]}
+};
+const lbl=()=>(PRE[S.biz.type||"salon"]||PRE.salon).l;
+
+let view=location.hash==="#owner"?"owner":"book";
+let tab="bookings";let unlocked=false,pinErr=false,lookup=null,bk="";
+let F={svc:null,staff:"any",date:today(),time:null,name:"",phone:"",done:null};
+
+function isFree(staffId,date,start,dur){
+  return !S.bookings.some(b=>b.status!=="cancelled"&&b.staff===staffId&&b.date===date&&start<toMin(b.time)+b.dur&&toMin(b.time)<start+dur);
+}
+function freeStaff(date,start,dur){
+  const pool=F.staff==="any"?S.staff:S.staff.filter(s=>s.id===F.staff);
+  return pool.find(s=>isFree(s.id,date,start,dur));
+}
+function slots(){
+  const sv=svcOf(F.svc);if(!sv)return[];
+  const d=parse(F.date);
+  if(S.biz.closedSun&&d.getDay()===0)return[];
+  const now=new Date();const nowMin=now.getHours()*60+now.getMinutes()+30;
+  const out=[];
+  for(let m=S.biz.open*60;m+sv.min<=S.biz.close*60;m+=30){
+    if(F.date===today()&&m<nowMin)continue;
+    if(freeStaff(F.date,m,sv.min))out.push(m);
+  }
+  return out;
+}
+function days(){const a=[];for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);a.push(ymd(d))}return a}
+
+function bookView(){
+  if(F.done){
+    const b=F.done,sv=svcOf(b.svc),st=stOf(b.staff);
+    const msg="Hello "+S.biz.name+", I booked "+(sv?sv.name:"")+" on "+dlabel(b.date)+" at "+b.time+" under the name "+b.name+".";
+    return `<div class="ok">✓</div><h1>You’re booked</h1>
+    <div class="card"><div class="time">${dlabel(b.date)}, ${b.time}</div>
+    <div>${esc(sv?sv.name:"")} with ${esc(st?st.name:"our team")}</div>
+    <small style="color:var(--mute)">${esc(S.biz.name)} · Rs ${sv?sv.price:""}</small></div>
+    <a class="btn wa full" target="_blank" rel="noopener" href="https://wa.me/${wa(S.biz.phone)}?text=${encodeURIComponent(msg)}">Send confirmation on WhatsApp</a>
+    <button class="btn ghost full" data-a="again">Book another time</button>`;
+  }
+  const sl=slots();
+  const sv=svcOf(F.svc);
+  const closed=S.biz.closedSun&&parse(F.date).getDay()===0;
+  const ready=F.svc&&F.time&&F.name.trim()&&F.phone.replace(/\D/g,"").length>=8;
+  return `<h1>${esc(S.biz.name)}</h1><p class="sub">Pick a service and a time. No call needed.</p>
+  <h2>Service</h2><div class="list">${S.services.map(s=>`
+    <button class="row" data-a="svc" data-id="${s.id}" aria-pressed="${F.svc===s.id}"><span>${esc(s.name)}<small>${s.min} min</small></span><span class="price">${s.price?"Rs "+s.price:""}</span></button>`).join("")||'<div class="empty">No services yet.</div>'}</div>
+  <h2>${lbl()}</h2><div class="chips">
+    <button class="chip" data-a="staff" data-id="any" aria-pressed="${F.staff==="any"}">Anyone</button>
+    ${S.staff.map(s=>`<button class="chip" data-a="staff" data-id="${s.id}" aria-pressed="${F.staff===s.id}">${esc(s.name)}</button>`).join("")}</div>
+  <h2>Day</h2><div class="chips">${days().map(d=>`<button class="chip" data-a="date" data-id="${d}" aria-pressed="${F.date===d}">${dlabel(d).replace(/ /,"<br>")}</button>`).join("")}</div>
+  <h2>Time</h2>${!sv?'<div class="empty">Choose a service to see open times.</div>':closed?'<div class="empty">We’re closed on Sundays. Pick another day.</div>':sl.length?`<div class="slots">${sl.map(m=>`<button class="chip" data-a="time" data-id="${fmt(m)}" aria-pressed="${F.time===fmt(m)}">${fmt(m)}</button>`).join("")}</div>`:'<div class="empty">Fully booked that day. Try another day or another person.</div>'}
+  <h2>Your details</h2>
+  <label for="fn">Name</label><input id="fn" data-f="name" value="${esc(F.name)}" autocomplete="name">
+  <label for="fp">WhatsApp number</label><input id="fp" data-f="phone" value="${esc(F.phone)}" inputmode="tel" autocomplete="tel" placeholder="5xxx xxxx">
+  <button class="btn full" data-a="book" ${ready?"":"disabled"}>Confirm booking</button>${mineView()}`;
+}
+
+function mineView(){
+  let h=`<h2>Already booked?</h2><label for="lp">Your WhatsApp number</label><input id="lp" inputmode="tel" value="${esc(lookup?lookup.p:"")}"><button class="btn ghost full" data-a="find">Find my bookings</button>`;
+  if(lookup){
+    const d=wa(lookup.p);
+    const m=S.bookings.filter(b=>wa(b.phone)===d&&b.date>=today()&&b.status==="booked");
+    h+=m.length?m.map(b=>{const sv=svcOf(b.svc);return `<div class="card"><div class="time">${dlabel(b.date)}, ${b.time}</div><div>${esc(sv?sv.name:"")}</div><div class="acts"><button class="btn ghost" data-a="mycancel" data-id="${b.id}">Cancel this booking</button></div></div>`}).join(""):'<div class="empty">No upcoming bookings for this number.</div>';
+  }
+  return h;
+}
+
+function ownerView(){
+  if(S.biz.pin&&!unlocked)return `<h1>Owner area</h1><p class="sub">Enter your PIN to manage bookings.</p><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">${pinErr?'<p style="color:var(--flam);margin:0">Wrong PIN. Try again.</p>':""}<button class="btn full" data-a="unlock">Unlock</button>`;
+  const t=today();
+  const up=S.bookings.filter(b=>b.date>=t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const tod=up.filter(b=>b.date===t&&b.status!=="cancelled").length;
+  const upc=up.filter(b=>b.status==="booked").length;
+  const ns=S.bookings.filter(b=>b.status==="noshow").length;
+  const tabs=[["bookings","Bookings"],["services","Services"],["team","Team"],["settings","Settings"]];
+  let body="";
+  if(tab==="bookings"){
+    let last="";
+    body=`<div class="stats"><div><b>${tod}</b><span>Today</span></div><div><b>${upc}</b><span>Upcoming</span></div><div><b>${ns}</b><span>No-shows</span></div></div>`;
+    body+=up.length?up.map(b=>{
+      const sv=svcOf(b.svc),st=stOf(b.staff);
+      const h=b.date!==last?`<h2>${b.date===t?"Today":dlabel(b.date)}</h2>`:"";last=b.date;
+      const rem="Hello "+b.name+", a reminder of your appointment at "+S.biz.name+" on "+dlabel(b.date)+" at "+b.time+". Reply to confirm or reschedule.";
+      return h+`<div class="card"><div class="top"><span class="time">${b.time}</span><span class="tag ${b.status}">${{booked:"Booked",done:"Done",noshow:"No-show",cancelled:"Cancelled"}[b.status]}</span></div>
+      <div>${esc(b.name)} · ${esc(sv?sv.name:"Service removed")}</div><small style="color:var(--mute)">with ${esc(st?st.name:"—")} · ${esc(b.phone)}</small>
+      <div class="acts">${b.status==="booked"?`<a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/${wa(b.phone)}?text=${encodeURIComponent(rem)}">Send reminder</a>
+      <button class="btn ghost" data-a="st" data-id="${b.id}" data-v="done">Mark done</button>
+      <button class="btn ghost" data-a="st" data-id="${b.id}" data-v="noshow">No-show</button>
+      <button class="btn ghost" data-a="st" data-id="${b.id}" data-v="cancelled">Cancel</button>`:`<button class="btn ghost" data-a="st" data-id="${b.id}" data-v="booked">Reopen</button>`}</div></div>`}).join(""):'<div class="empty">No bookings yet. Switch to Book, make a test booking, then come back.</div>';
+  }
+  if(tab==="services"){
+    body=S.services.map(s=>`<div class="card top"><span>${esc(s.name)}<br><small style="color:var(--mute)">${s.min} min · Rs ${s.price}</small></span><button class="btn ghost" data-a="delsvc" data-id="${s.id}">Remove</button></div>`).join("")+
+    `<h2>Add a service</h2><label for="ns">Name</label><input id="ns"><div class="two"><div><label for="nm">Minutes</label><input id="nm" inputmode="numeric" value="30"></div><div><label for="np">Price (Rs)</label><input id="np" inputmode="numeric"></div></div><button class="btn full" data-a="addsvc">Add service</button>`;
+  }
+  if(tab==="team"){
+    body=S.staff.map(s=>`<div class="card top"><span>${esc(s.name)}</span><button class="btn ghost" data-a="delstaff" data-id="${s.id}">Remove</button></div>`).join("")+
+    `<h2>Add a team member</h2><label for="nt">Name</label><input id="nt"><button class="btn full" data-a="addstaff">Add team member</button>`;
+  }
+  if(tab==="settings"){
+    body=`<label for="bz">Business name</label><input id="bz" value="${esc(S.biz.name)}">
+    <label for="bp">WhatsApp number</label><input id="bp" value="${esc(S.biz.phone)}" inputmode="tel">
+    <div class="two"><div><label for="bo">Opens (hour)</label><input id="bo" inputmode="numeric" value="${S.biz.open}"></div><div><label for="bc">Closes (hour)</label><input id="bc" inputmode="numeric" value="${S.biz.close}"></div></div>
+    <label for="bs">Sundays</label><select id="bs"><option value="1" ${S.biz.closedSun?"selected":""}>Closed</option><option value="0" ${S.biz.closedSun?"":"selected"}>Open</option></select>
+    <label for="pn">Owner PIN (leave empty for none)</label><input id="pn" type="password" inputmode="numeric" value="${esc(S.biz.pin||"")}" autocomplete="off">
+    <button class="btn full" data-a="savebiz">Save settings</button>
+    <h2>Business type</h2><select id="bt">${Object.keys(PRE).map(k=>`<option value="${k}" ${(S.biz.type||"salon")===k?"selected":""}>${PRE[k].n}</option>`).join("")}</select>
+    <button class="btn ghost full" data-a="preset">Replace services and team with this template</button>
+    <h2>Backup and move to another phone</h2><textarea id="bk" rows="3" placeholder="Backup text appears here. Paste a backup here to restore it.">${esc(bk)}</textarea>
+    <div class="two"><button class="btn ghost" data-a="backup">Create backup</button><button class="btn ghost" data-a="restore">Restore from text</button></div>
+    <p class="note">Your customers book at the same page you are viewing now. Data is stored in this browser only; a shared version needs a database.</p>`;
+  }
+  return `<h1>Your day</h1><div class="tabs">${tabs.map(([k,l])=>`<button class="chip" data-a="tab" data-id="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}</div>${body}`;
+}
+
+function render(){
+  document.getElementById("bn").textContent=S.biz.name;
+  document.getElementById("vb").setAttribute("aria-pressed",view==="book");
+  document.getElementById("vo").setAttribute("aria-pressed",view==="owner");
+  document.getElementById("app").innerHTML=view==="owner"?ownerView():bookView();
+}
+
+document.addEventListener("input",e=>{
+  const f=e.target.dataset&&e.target.dataset.f;
+  if(f){F[f]=e.target.value;const b=document.querySelector('[data-a="book"]');
+    if(b)b.disabled=!(F.svc&&F.time&&F.name.trim()&&F.phone.replace(/\D/g,"").length>=8)}
+});
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;
+  const a=el.dataset.a,id=el.dataset.id,v=el.dataset.v;
+  const val=i=>document.getElementById(i).value.trim();
+  if(a==="view"){view=v;try{history.replaceState(null,"",v==="owner"?"#owner":"#book")}catch(x){}}
+  else if(a==="svc"){F.svc=id;F.time=null}
+  else if(a==="staff"){F.staff=id;F.time=null}
+  else if(a==="date"){F.date=id;F.time=null}
+  else if(a==="time"){F.time=id}
+  else if(a==="book"){
+    const sv=svcOf(F.svc),st=freeStaff(F.date,toMin(F.time),sv.min);
+    if(!st){F.time=null;render();return}
+    const b={id:uid(),svc:sv.id,staff:st.id,date:F.date,time:F.time,dur:sv.min,name:F.name.trim(),phone:F.phone.trim(),status:"booked"};
+    S.bookings.push(b);save();F.done=b;
+  }
+  else if(a==="again"){F={svc:null,staff:"any",date:today(),time:null,name:"",phone:"",done:null}}
+  else if(a==="tab"){tab=id}
+  else if(a==="st"){const b=S.bookings.find(x=>x.id===id);if(b){b.status=v;save()}}
+  else if(a==="addsvc"){const n=val("ns"),m=+val("nm"),p=+val("np");if(n&&m>0){S.services.push({id:uid(),name:n,min:m,price:p||0});save()}}
+  else if(a==="delsvc"){S.services=S.services.filter(s=>s.id!==id);if(F.svc===id)F.svc=null;save()}
+  else if(a==="addstaff"){const n=val("nt");if(n){S.staff.push({id:uid(),name:n});save()}}
+  else if(a==="delstaff"){if(S.staff.length>1){S.staff=S.staff.filter(s=>s.id!==id);if(F.staff===id)F.staff="any";save()}}
+  else if(a==="find"){lookup={p:val("lp")}}
+  else if(a==="mycancel"){const b=S.bookings.find(x=>x.id===id);if(b){b.status="cancelled";save()}}
+  else if(a==="unlock"){if(val("pin")===S.biz.pin){unlocked=true;pinErr=false}else pinErr=true}
+  else if(a==="preset"){const k=val("bt"),P=PRE[k];if(P){S.biz.type=k;S.services=P.svc.map(([n,m,p])=>({id:uid(),name:n,min:m,price:p}));S.staff=P.staff.map(n=>({id:uid(),name:n}));F.svc=null;F.staff="any";save()}}
+  else if(a==="backup"){bk=JSON.stringify(S);try{navigator.clipboard.writeText(bk)}catch(x){}}
+  else if(a==="restore"){try{const o=JSON.parse(val("bk"));if(o&&o.biz&&o.services&&o.staff&&o.bookings){S=o;save();bk="";F.svc=null;F.staff="any"}}catch(x){}}
+  else if(a==="savebiz"){
+    const o=+val("bo"),c=+val("bc");
+    S.biz={name:val("bz")||S.biz.name,phone:val("bp"),open:o>=0&&o<c?o:S.biz.open,close:c<=24&&c>o?c:S.biz.close,closedSun:document.getElementById("bs").value==="1",type:S.biz.type,pin:document.getElementById("pn").value.trim()};if(S.biz.pin)unlocked=true;save();
+  }
+  render();
+});
+window.addEventListener("hashchange",()=>{view=location.hash==="#owner"?"owner":"book";render()});
+render();
+</script>
+</body>
+</html>

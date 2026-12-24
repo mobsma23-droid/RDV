@@ -1,0 +1,10 @@
+Rendez-vous - Android project
+1. Install Android Studio.
+2. File > Open > select this folder, then wait for Gradle sync.
+3. Run (green arrow) on a phone or emulator.
+4. For an APK: Build > Build APK(s).
+The app UI lives in app/src/main/assets/index.html.
+
+No Android Studio? Upload this folder to a new GitHub repository (keep the .github folder).
+Open the Actions tab, run "Build APK", then download "rendezvous-apk" from the finished run.
+Copy app-debug.apk to your phone and open it (allow installs from unknown sources).

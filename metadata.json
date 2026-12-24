@@ -1,0 +1,6 @@
+{
+  "name": "Rendez-vous",
+  "description": "Online salon and small-business booking app with live slot availability, WhatsApp confirmations and reminders, and an owner dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
